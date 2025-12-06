@@ -1,0 +1,82 @@
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
+using NLog;
+
+class Program
+{
+    private static Logger logger = LogManager.GetCurrentClassLogger();
+
+    static void Main(string[] args)
+    {
+        logger.Info("Program started");
+
+        Console.Write("Enter file name: ");
+        string fileName = Console.ReadLine();
+
+        if (!File.Exists(fileName))
+        {
+            Console.WriteLine("File not found!");
+            logger.Error("File not found: " + fileName);
+            return;
+        }
+
+        string text = File.ReadAllText(fileName);
+        logger.Info("File read successfully");
+
+        Console.WriteLine("Choose an option:");
+        Console.WriteLine("1 – Sentences with lowercase English letters");
+        Console.WriteLine("2 – Sentences with digits");
+        Console.WriteLine("3 – Sentences with uppercase English letters");
+        Console.Write("Your choice: ");
+
+        int choice = int.Parse(Console.ReadLine());
+
+        string pattern = "";
+
+        if (choice == 1)
+            pattern = "[a-z]";
+        else if (choice == 2)
+            pattern = "[0-9]";
+        else if (choice == 3)
+            pattern = "[A-Z]";
+        else
+        {
+            Console.WriteLine("Invalid choice!");
+            return;
+        }
+
+        
+        string[] sentences = Regex.Split(text, @"(?<=[.!?])\s+");
+
+        Console.WriteLine("\nMatching sentences:\n");
+
+        foreach (string s in sentences)
+        {
+            if (Regex.IsMatch(s, pattern))
+            {
+                Console.WriteLine(s.Trim());
+                logger.Info("Matched sentence: " + s);
+            }
+        }
+
+        logger.Info("Program finished");
+    }
+}
+
+<?xml version="1.0" encoding="utf-8" ?>
+<nlog xmlns="http://www.nlog-project.org/schemas/NLog.xsd"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+	<targets>
+		<target name="file" xsi:type="File" fileName="log.txt" />
+		<target name="console" xsi:type="Console" />
+	</targets>
+
+	<rules>
+		<logger name="*" minlevel="Info" writeTo="console" />
+		<logger name="*" minlevel="Info" writeTo="file" />
+	</rules>
+
+</nlog>
+
